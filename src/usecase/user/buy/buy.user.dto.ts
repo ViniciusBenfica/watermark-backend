@@ -1,6 +1,6 @@
 export interface InputCreatePaymentDto {
 	userId: string;
-	planId: string;
+	imagesCount: number;
 }
 
 export interface OutputCreatePaymentDto {

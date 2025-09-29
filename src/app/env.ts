@@ -7,6 +7,8 @@ const envSchema = z.object({
 	DATABASE_URL: z.string(),
 	FRONTEND_URL: z.string(),
 	JWT_TOKEN: z.string(),
+	PRICE_PER_IMAGE: z.string().default("500"),
+	CURRENCY: z.string().default("brl"),
 });
 
 export const env = envSchema.parse(process.env);

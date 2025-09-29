@@ -26,16 +26,13 @@ export default class UserRepository implements UserRepositoryInterface {
 			where: {
 				OR: [{ id: entity.id }, { email: entity.email }],
 			},
-			include: {
-				subscription: true,
-			},
 		});
 
 		if (!user) {
 			return null;
 		}
 
-		const userEntity = UserFactory.create(user.name, user.email, user.password, user.subscription?.planId, user.id);
+		const userEntity = UserFactory.create(user.name, user.email, user.password, user.id);
 
 		return userEntity;
 	}
@@ -50,16 +47,13 @@ export default class UserRepository implements UserRepositoryInterface {
 				email: entity.email,
 				password: entity.password,
 			},
-			include: {
-				subscription: true,
-			},
 		});
 
 		if (!user) {
 			return null;
 		}
 
-		const userEntity = UserFactory.create(user.name, user.email, user.password, user.subscription?.planId, user.id);
+		const userEntity = UserFactory.create(user.name, user.email, user.password, user.id);
 
 		return userEntity;
 	}

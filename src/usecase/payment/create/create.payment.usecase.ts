@@ -1,21 +1,13 @@
 import { env } from "@/app/env";
 import PaymentFactory from "@/domain/payment/factory/payment.factory";
 import type PaymentRepositoryInterface from "@/domain/payment/repositories/payment.repository";
-import PlanFactory from "@/domain/plan/factory/plan.factory";
-import UserPlanFactory from "@/domain/subscription/factory/subscription.factory";
-import type FindPlanUseCase from "@/usecase/plan/find/find.plan.usecase";
-import type CreateSubscriptionUseCase from "@/usecase/subscription/create/subscription.userPlan.usecase";
 import Stripe from "stripe";
 import type { InputCreatePaymentDto } from "./create.payment.dto";
 
 export default class CreatePaymentUseCase {
 	private stripe: Stripe;
 
-	constructor(
-		private paymentRepository: PaymentRepositoryInterface,
-		private findPlanUseCase: FindPlanUseCase,
-		private createSubscriptionUseCase: CreateSubscriptionUseCase,
-	) {
+	constructor(private paymentRepository: PaymentRepositoryInterface) {
 		this.stripe = new Stripe(env.STRIPE_SECRET_KEY);
 	}
 
@@ -36,53 +28,27 @@ export default class CreatePaymentUseCase {
 				await this.handlePaymentFailed(invoice);
 				break;
 			}
-			case "customer.subscription.deleted": {
-				const subscription = event.data.object as Stripe.Subscription;
-				await this.handleSubscriptionCanceled(subscription);
-				break;
-			}
 		}
 	}
 
 	private async handleCheckoutCompleted(session: Stripe.Checkout.Session) {
 		const userId = session.metadata?.userId;
-		const planId = session.metadata?.planId;
+		const imagesCountStr = session.metadata?.imagesCount;
 
-		if (!userId || !planId) {
+		if (!userId || !imagesCountStr) {
 			throw new Error("Missing required metadata");
 		}
 
-		const planData = await this.findPlanUseCase.execute({ id: planId });
-
-		if (!planData) {
-			throw new Error("Plan not found");
-		}
-
+		const imagesCount = Number(imagesCountStr);
 		const buyDate = new Date();
+		const amountTotal = session.amount_total ?? 0; // in cents
 
-		const plan = PlanFactory.create(planData.name, planData.description, planData.price, planData.duration, planData.id);
+		const payment = PaymentFactory.create(userId, buyDate, "paid", amountTotal, undefined, imagesCount);
 
-		const expirationDate = plan.calculateExpirationDate(buyDate);
-
-		const payment = PaymentFactory.create(userId, planId, buyDate, "paid", plan.price);
-
-		this.paymentRepository.create(payment);
-
-		this.createSubscriptionUseCase.execute({
-			userId,
-			planId,
-			buyDate,
-			expirationDate,
-		});
-
-		UserPlanFactory.create(userId, planId, buyDate, expirationDate);
+		await this.paymentRepository.create(payment);
 	}
 
 	private async handlePaymentFailed(invoice: Stripe.Invoice) {
 		console.log("❌ Payment failed for invoice:", invoice.id);
-	}
-
-	private async handleSubscriptionCanceled(subscription: Stripe.Subscription) {
-		console.log("🚫 Subscription canceled:", subscription.id);
 	}
 }

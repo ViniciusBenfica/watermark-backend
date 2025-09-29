@@ -2,7 +2,6 @@ import type AuthTokenInterface from "@/infrastructure/user/auth/token.interface"
 import type { JwtPayload } from "jsonwebtoken";
 import UserFactory from "../../../domain/user/factory/user.factory";
 import type UserRepositoryInterface from "../../../domain/user/repositories/user.repository";
-import type CreateCustomerInterface from "../../../infrastructure/user/createCustomer/createCustomer.interface";
 import type FindUserUseCase from "../find/find.user.usecase";
 import type { InputUpdateUserDto, OutputUpdateUserDto } from "./update.user.dto";
 
@@ -20,7 +19,7 @@ export default class UpdateUserUseCase {
 			throw new Error("User not found");
 		}
 
-		const newUser = UserFactory.create(user.name, user.email, input.password, null, user.id);
+		const newUser = UserFactory.create(user.name, user.email, input.password, user.id);
 
 		newUser.encryptPassword(input.password);
 		await this.userRepository.update(newUser);

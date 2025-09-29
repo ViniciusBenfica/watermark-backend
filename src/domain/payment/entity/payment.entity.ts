@@ -4,15 +4,15 @@ export default class Payment {
 	private _status: string;
 	private _price: number;
 	private _userId: string;
-	private _planId: string;
+	private _imagesCount?: number | null;
 
-	constructor(id: string, userId: string, planId: string, buyDate: Date, status: string, price: number) {
+	constructor(id: string, userId: string, buyDate: Date, status: string, price: number, imagesCount?: number | null) {
 		this._id = id;
 		this._buyDate = buyDate;
 		this._userId = userId;
-		this._planId = planId;
 		this._status = status;
 		this._price = price;
+		this._imagesCount = imagesCount ?? null;
 	}
 
 	get id(): string {
@@ -27,15 +27,15 @@ export default class Payment {
 		return this._userId;
 	}
 
-	get planId(): string {
-		return this._planId;
-	}
-
 	get status(): string {
 		return this._status;
 	}
 
 	get price(): number {
 		return this._price;
+	}
+
+	get imagesCount(): number | null | undefined {
+		return this._imagesCount;
 	}
 }

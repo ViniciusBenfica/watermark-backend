@@ -12,10 +12,10 @@ export default class FindPaymentsByUserIdUseCase {
 			return {
 				id: payment.id,
 				userId: payment.userId,
-				planId: payment.planId,
 				buyDate: payment.buyDate,
 				status: payment.status,
 				price: payment.price,
+				imagesCount: payment.imagesCount ?? null,
 			};
 		});
 	}

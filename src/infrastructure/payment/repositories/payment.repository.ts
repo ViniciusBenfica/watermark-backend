@@ -1,7 +1,7 @@
 import type Payment from "@/domain/payment/entity/payment.entity";
 import PaymentFactory from "@/domain/payment/factory/payment.factory";
 import type PaymentRepositoryInterface from "@/domain/payment/repositories/payment.repository";
-import { PrismaClient, type Payment as PrismaPayment } from "@prisma/client";
+import { type Prisma, PrismaClient, type Payment as PrismaPayment } from "@prisma/client";
 
 export default class PaymentRepository implements PaymentRepositoryInterface {
 	prisma: PrismaClient;
@@ -21,19 +21,22 @@ export default class PaymentRepository implements PaymentRepositoryInterface {
 			return null;
 		}
 
-		return PaymentFactory.create(payment.userId, payment.planId, payment.buyDate, payment.status, payment.price, payment.id);
+		const imagesCount = (payment as unknown as { imagesCount?: number | null }).imagesCount ?? null;
+		return PaymentFactory.create(payment.userId, payment.buyDate, payment.status, payment.price, payment.id, imagesCount);
 	}
 
 	async create(entity: Payment): Promise<void> {
+		const data: Prisma.PaymentUncheckedCreateInput = {
+			id: entity.id,
+			buyDate: entity.buyDate,
+			userId: entity.userId,
+			status: entity.status,
+			price: entity.price,
+			imagesCount: entity.imagesCount ?? null,
+		};
+
 		await this.prisma.payment.create({
-			data: {
-				id: entity.id,
-				buyDate: entity.buyDate,
-				planId: entity.planId,
-				userId: entity.userId,
-				status: entity.status,
-				price: entity.price,
-			},
+			data,
 		});
 	}
 
@@ -45,7 +48,8 @@ export default class PaymentRepository implements PaymentRepositoryInterface {
 		});
 
 		return payments.map((payment: PrismaPayment) => {
-			return PaymentFactory.create(payment.userId, payment.planId, payment.buyDate, payment.status, payment.price, payment.id);
+			const imagesCount = (payment as unknown as { imagesCount?: number | null }).imagesCount ?? null;
+			return PaymentFactory.create(payment.userId, payment.buyDate, payment.status, payment.price, payment.id, imagesCount);
 		});
 	}
 }

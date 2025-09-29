@@ -12,17 +12,19 @@ export default class ProcessPayment implements ProcessPaymentInterface {
 
 	async userPurchase(paymentData: InputProcessPaymentDto) {
 		try {
-			const priceId = await this.getPriceIdByProduct(paymentData.productId);
-
-			if (!priceId) throw new Error("Product not found");
-
 			const session = await this.stripe.checkout.sessions.create({
 				payment_method_types: ["card"],
-				mode: "subscription",
+				mode: "payment",
 				line_items: [
 					{
-						price: priceId,
-						quantity: paymentData.quantity,
+						price_data: {
+							currency: paymentData.currency,
+							product_data: {
+								name: `Watermark Images (${paymentData.imagesCount})`,
+							},
+							unit_amount: paymentData.unitAmount,
+						},
+						quantity: paymentData.imagesCount,
 					},
 				],
 				customer: paymentData.userId,
@@ -30,7 +32,7 @@ export default class ProcessPayment implements ProcessPaymentInterface {
 				cancel_url: env.FRONTEND_URL,
 				metadata: {
 					userId: paymentData.userId,
-					planId: paymentData.productId,
+					imagesCount: String(paymentData.imagesCount),
 				},
 			});
 
@@ -38,18 +40,5 @@ export default class ProcessPayment implements ProcessPaymentInterface {
 		} catch (error) {
 			throw new Error("Error when calling the payment route");
 		}
-	}
-
-	private async getPriceIdByProduct(productId: string): Promise<string | null> {
-		const prices = await this.stripe.prices.list({
-			active: true,
-			product: productId,
-			limit: 1,
-			expand: ["data.product"],
-		});
-
-		const price = prices.data[0];
-
-		return price.id;
 	}
 }

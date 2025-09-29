@@ -21,7 +21,7 @@ export default class CreateUserUseCase {
 
 		const customer = await this.createCustomer.createCustomer(input);
 
-		const user = UserFactory.create(input.name, input.email, input.password, null, customer.customerId);
+		const user = UserFactory.create(input.name, input.email, input.password, customer.customerId);
 
 		user.encryptPassword(input.password);
 		await this.userRepository.create(user);

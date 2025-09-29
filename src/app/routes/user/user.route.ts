@@ -1,6 +1,5 @@
 import fs from "node:fs";
 import path from "node:path";
-import ManageSubscription from "@/infrastructure/subscription/manageSubscription/manageSubscription.service";
 import ApplyImagesUserUsecaseFactory from "@/usecase/user/applyImages/applyImages.user.usecase.factory";
 import UpdateUserUsecaseFactory from "@/usecase/user/update/update.user.usecase.factory";
 import archiver from "archiver";
@@ -37,7 +36,6 @@ class UserRoute {
 		this.router.post("/loginUser", this.loginUser);
 		this.router.get("/findUser/:id", this.findUser);
 		this.router.put("/updateUser/:id", this.updateUser);
-		this.router.get("/stripeManager/:userId", this.stripeManager);
 		this.router.post("/buyProduct", this.buyPlan);
 		this.router.post(
 			"/applyWatermark",
@@ -168,8 +166,8 @@ class UserRoute {
 
 	async buyPlan(req: Request, res: Response) {
 		const useCase = BuyUserUsecaseFactory.create();
-		const { userId, planId } = req.body;
-		const userDto = { userId, planId };
+		const { userId, imagesCount } = req.body;
+		const userDto = { userId, imagesCount };
 		try {
 			const output = await useCase.execute(userDto);
 			res.send(output);
@@ -188,20 +186,6 @@ class UserRoute {
 		try {
 			const output = await useCase.execute(userDto);
 			res.send(output);
-		} catch (error) {
-			if (error instanceof Error) {
-				res.status(404).send({ message: error.message });
-			}
-		}
-	}
-
-	async stripeManager(req: Request, res: Response) {
-		const { userId } = req.params;
-
-		try {
-			const useCase = new ManageSubscription();
-			const session = await useCase.manageSubscriptionStripe({ userId });
-			res.send(session);
 		} catch (error) {
 			if (error instanceof Error) {
 				res.status(404).send({ message: error.message });

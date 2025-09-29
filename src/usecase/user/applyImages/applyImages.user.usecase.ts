@@ -7,13 +7,7 @@ export default class UserApplyImagesProductUseCase {
 	constructor(private findUser: FindUserUseCase) {}
 
 	async execute(input: InputApplyImagesDto): Promise<void> {
-		if (input.images.length > 1) {
-			const user = await this.findUser.execute({ id: input?.userId });
-
-			if (!user?.planId) {
-				throw new Error("No plan found for this user");
-			}
-		}
+		// Per-image payments remove plan constraints; no plan check required here.
 
 		const transparency = input.transparency ?? 50;
 		const alpha = Math.floor((255 * (100 - transparency)) / 100);

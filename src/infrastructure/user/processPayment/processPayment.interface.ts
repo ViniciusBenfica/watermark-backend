@@ -1,10 +1,8 @@
 export interface InputProcessPaymentDto {
-	productId: string;
 	userId: string;
-	productPrice: number;
-	productName: string;
+	imagesCount: number;
 	currency: string;
-	quantity: number;
+	unitAmount: number; // smallest currency unit (e.g., cents)
 }
 
 export interface OutputProcessPaymentDto {

@@ -2,7 +2,6 @@ import cors from "cors";
 import express from "express";
 import { env } from "./env";
 import paymentRoute from "./routes/payment/payment.route";
-import planRoute from "./routes/plan/plan.route";
 import userRoute from "./routes/user/user.route";
 
 interface IServer {
@@ -30,7 +29,6 @@ class Server implements IServer {
 
 	routes() {
 		this.app.use(userRoute);
-		this.app.use(planRoute);
 		this.app.use(paymentRoute);
 	}
 
